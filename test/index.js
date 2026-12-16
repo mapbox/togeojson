@@ -52,3 +52,16 @@ function toDOM(_) {
         return (new DOMParser()).parseFromString(_, 'text/xml');
     }
 }
+
+test('ignore short GPX segments when aligning heart rates', function(t) {
+    var short = '<trkseg><trkpt lat="1" lon="2"/></trkseg>',
+        plain = '<trkseg><trkpt lat="2" lon="3"/><trkpt lat="3" lon="4"/></trkseg>',
+        measured = '<trkseg><trkpt lat="4" lon="5"><extensions><hr>90</hr></extensions></trkpt>' +
+            '<trkpt lat="5" lon="6"/></trkseg>',
+        doc = toDOM('<gpx><trk>' + short + plain + measured + short + '</trk></gpx>'),
+        feature = tj.gpx(doc).features[0];
+
+    t.equal(feature.geometry.coordinates.length, 2);
+    t.deepEqual(feature.properties.heartRates, [[null, null], [90, null]]);
+    t.end();
+});

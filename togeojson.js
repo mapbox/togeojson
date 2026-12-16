@@ -365,19 +365,19 @@ var toGeoJSON = (function() {
                     line;
                 for (var i = 0; i < segments.length; i++) {
                     line = getPoints(segments[i], 'trkpt');
-                    if (line) {
-                        if (line.line) track.push(line.line);
+                    if (line.line) {
+                        track.push(line.line);
                         if (line.times && line.times.length) times.push(line.times);
                         if (heartRates.length || (line.heartRates && line.heartRates.length)) {
                             if (!heartRates.length) {
-                                for (var s = 0; s < i; s++) {
+                                for (var s = 0; s < track.length - 1; s++) {
                                     heartRates.push(initializeArray([], track[s].length));
                                 }
                             }
                             if (line.heartRates && line.heartRates.length) {
                                 heartRates.push(line.heartRates);
                             } else {
-                                heartRates.push(initializeArray([], line.line.length || 0));
+                                heartRates.push(initializeArray([], line.line.length));
                             }
                         }
                     }
