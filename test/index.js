@@ -52,3 +52,21 @@ function toDOM(_) {
         return (new DOMParser()).parseFromString(_, 'text/xml');
     }
 }
+
+test('GPX timestamps stay aligned with retained points and segments', function(t) {
+    var time = '2024-01-01T12:00:00Z',
+        a = '<trkpt lat="1" lon="2"/>',
+        b = '<trkpt lat="3" lon="4"><time>' + time + '</time></trkpt>';
+    function segment(points) {
+        return '<trkseg>' + points + '</trkseg>';
+    }
+    function track(segments) {
+        return tj.gpx(toDOM('<gpx><trk>' + segments + '</trk></gpx>')).features[0];
+    }
+    t.deepEqual(track(segment(a + b + a)).properties.coordTimes, [null, time, null]);
+    var multi = track(segment(a + a) + segment(b) + segment(b + a) + segment(a + a));
+    t.equal(multi.geometry.coordinates.length, 3);
+    t.deepEqual(multi.properties.coordTimes, [[null, null], [time, null], [null, null]]);
+    t.notOk('coordTimes' in track(segment(a + a)).properties);
+    t.end();
+});
