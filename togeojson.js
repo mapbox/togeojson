@@ -345,7 +345,10 @@ var toGeoJSON = (function() {
                 for (var i = 0; i < l; i++) {
                     var c = coordPair(pts[i]);
                     line.push(c.coordinates);
-                    if (c.time) times.push(c.time);
+                    if (c.time || times.length) {
+                        if (!times.length) initializeArray(times, i);
+                        times.push(c.time || null);
+                    }
                     if (c.heartRate || heartRates.length) {
                         if (!heartRates.length) initializeArray(heartRates, i);
                         heartRates.push(c.heartRate || null);
@@ -367,7 +370,12 @@ var toGeoJSON = (function() {
                     line = getPoints(segments[i], 'trkpt');
                     if (line) {
                         if (line.line) track.push(line.line);
-                        if (line.times && line.times.length) times.push(line.times);
+                        if (line.line && (times.length || line.times.length)) {
+                            while (times.length < track.length - 1) {
+                                times.push(initializeArray([], track[times.length].length));
+                            }
+                            times.push(line.times.length ? line.times : initializeArray([], line.line.length));
+                        }
                         if (heartRates.length || (line.heartRates && line.heartRates.length)) {
                             if (!heartRates.length) {
                                 for (var s = 0; s < i; s++) {

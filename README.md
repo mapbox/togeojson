@@ -36,6 +36,10 @@ holding an XML DOM.
 
 The output is a JavaScript object of GeoJSON data, same as `.kml` outputs.
 
+For tracks with timestamps, `properties.coordTimes` follows the shape of the
+coordinates. A point without a timestamp has a `null` entry. Tracks with no
+timestamps omit `coordTimes`.
+
 ## CLI
 
 Install it into your path with `npm install -g @mapbox/togeojson`.
